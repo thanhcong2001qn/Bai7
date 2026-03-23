@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main"]   # nếu bạn dùng master thì đổi thành ["master"]
   workflow_dispatch:
 
 env:
@@ -28,23 +28,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Debug paths
+      - name: Verify public folder
         run: |
-          pwd
           ls -la
-          ls -la Bai7 || true
-          ls -la Bai7/public || true
-
-      - name: Prepare site
-        run: |
-          set -e
-          if [ ! -d "Bai7/public" ]; then
-            echo "ERROR: Missing folder Bai7/public. Check your repo path."
-            exit 1
-          fi
-          rm -rf public
-          mkdir -p public
-          cp -R Bai7/public/. public/
+          test -d public || (echo "ERROR: Missing folder public at repo root" && exit 1)
+          ls -la public
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
