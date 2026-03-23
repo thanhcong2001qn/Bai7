@@ -5,6 +5,9 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 permissions:
   contents: read
   pages: write
@@ -25,12 +28,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Copy Bai7/public -> public (GitHub Pages sẽ publish từ artifact này)
+      - name: Debug paths
+        run: |
+          pwd
+          ls -la
+          ls -la Bai7 || true
+          ls -la Bai7/public || true
+
       - name: Prepare site
         run: |
+          set -e
+          if [ ! -d "Bai7/public" ]; then
+            echo "ERROR: Missing folder Bai7/public. Check your repo path."
+            exit 1
+          fi
           rm -rf public
           mkdir -p public
-          cp -r Bai7/public/* public/
+          cp -R Bai7/public/. public/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
